@@ -106,7 +106,16 @@ async function excluirItem(item, cartao, botao) {
 
   botao.disabled = true;
   try {
-    const resposta = await fetch(`${API}/${item.id}`, { method: 'DELETE' });
+    const resposta = await fetch(`${API}/${item.id}`, {
+      method: 'DELETE',
+      headers: cabecalhoLogin(),
+    });
+    if (resposta.status === 401 || resposta.status === 403) {
+      const corpo = await resposta.json();
+      mensagem.textContent = corpo.erro; // ex.: "Login inválido ou expirado. Entre de novo."
+      botao.disabled = false;
+      return;
+    }
     if (!resposta.ok && resposta.status !== 404) {
       throw new Error('Servidor respondeu ' + resposta.status);
     }
@@ -224,8 +233,8 @@ form.addEventListener('submit', async (evento) => {
   }
 
   try {
-    // Sem header Content-Type: o navegador monta o multipart sozinho
-    const resposta = await fetch(API, { method: 'POST', body: dados });
+    // Só o cabeçalho de login: o Content-Type do multipart o navegador continua montando sozinho
+    const resposta = await fetch(API, { method: 'POST', headers: cabecalhoLogin(), body: dados });
     const corpo = await resposta.json();
 
     if (!resposta.ok) {
@@ -243,4 +252,18 @@ form.addEventListener('submit', async (evento) => {
 });
 
 botaoMais.addEventListener('click', mostrarMais);
-carregarItens();
+
+// Só mostra o painel (e carrega a lista) se quem entrou for admin
+const painel = document.getElementById('painel');
+const acesso = document.getElementById('acesso');
+
+document.addEventListener('login', (evento) => {
+  const usuario = evento.detail;
+  if (usuario && usuario.admin) {
+    acesso.hidden = true;
+    painel.hidden = false;
+    carregarItens();
+  } else if (usuario) {
+    acesso.textContent = 'Sua conta não tem acesso ao painel de administração.';
+  }
+});

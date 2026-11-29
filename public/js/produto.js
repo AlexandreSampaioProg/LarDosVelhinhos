@@ -67,8 +67,15 @@ async function carregarProduto() {
   }
 }
 
-// Botão Comprar: por enquanto não faz nada
-// TODO: implementar a compra (carrinho / contato / pagamento)
-document.getElementById('botao-comprar').addEventListener('click', () => {});
+
+// Botão Comprar: exige login; a compra em si vem depois
+// TODO: implementar a compra (pedido + pagamento)
+document.getElementById('botao-comprar').addEventListener('click', () => {
+  if (!estaLogado()) {
+    alert('Entre com sua conta Google para comprar.');
+    return;
+  }
+  alert('Em breve: compra ainda não implementada.');
+});
 
 carregarProduto();
