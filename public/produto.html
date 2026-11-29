@@ -1,36 +1,54 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Produto - Brechó Lar dos Velhinhos</title>
-  <!-- TODO (alunos): criar e ligar o CSS desta página, ex.: ./css/produto.css -->
-  <script src="./js/produto.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produto - Brechó Lar dos Velhinhos</title>
+    <link rel="stylesheet" href="css/produto.css">
 </head>
-
 <body>
-  <header>
-    <a href="index.html">&larr; Voltar para a vitrine</a>
-  </header>
 
-  <main>
-    <p id="aviso" role="status">Carregando produto...</p>
+    <nav class="top-nav">
+        <a href="index.html" class="back-link">&#8592; Voltar para a vitrine</a>
+    </nav>
 
-    <article id="produto" hidden>
-      <section id="fotos">
-        <img id="foto-principal" src="" alt="">
-        <div id="miniaturas"></div>
-      </section>
+    <!-- Mensagem de carregamento ou erro -->
+    <div id="aviso" class="status-message">Carregando informações do produto...</div>
 
-      <section id="info">
-        <h1 id="nome"></h1>
-        <p id="preco"></p>
-        <p id="descricao"></p>
-        <button type="button" id="botao-comprar">Comprar</button>
-      </section>
-    </article>
-  </main>
+    <main id="produto" class="product-card" hidden>
+        
+        <section class="gallery-section">
+            <div class="carousel-container">
+                <img id="foto-principal" src="" alt="Foto do Produto">
+                
+                <button id="btn-prev" class="carousel-btn prev" aria-label="Foto anterior" hidden>&#10094;</button>
+                <button id="btn-next" class="carousel-btn next" aria-label="Próxima foto" hidden>&#10095;</button>
+                
+                <span id="contador-fotos" class="photo-counter" hidden></span>
+            </div>
+
+            <div class="thumbnails-row" id="miniaturas"></div>
+        </section>
+
+        <section class="product-details">
+            <div>
+                <h1 class="product-title" id="nome"></h1>
+                <div class="product-price" id="preco"></div>
+                
+                <div class="divider"></div>
+                
+                <p class="product-description" id="descricao"></p>
+            </div>
+
+            <div>
+                <button id="botao-comprar" class="buy-btn">
+                    Quero Ajudar / Comprar
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/produto.js"></script>
 </body>
-
 </html>
