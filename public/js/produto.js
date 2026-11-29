@@ -91,8 +91,21 @@ async function carregarProduto() {
   }
 }
 
+<<<<<<< HEAD
 btnPrev.addEventListener('click', () => atualizarCarrossel(indiceAtual - 1));
 btnNext.addEventListener('click', () => atualizarCarrossel(indiceAtual + 1));
+=======
+
+// Botão Comprar: exige login; a compra em si vem depois
+// TODO: implementar a compra (pedido + pagamento)
+document.getElementById('botao-comprar').addEventListener('click', () => {
+  if (!estaLogado()) {
+    alert('Entre com sua conta Google para comprar.');
+    return;
+  }
+  alert('Em breve: compra ainda não implementada.');
+});
+>>>>>>> upstream/dev
 
 document.addEventListener('keydown', (e) => {
   if (listaImagens.length <= 1) return;

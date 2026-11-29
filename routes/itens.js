@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const pool = require('../db');
 const { salvarImagem, removerPastaDoItem } = require('../services/imagens');
+const { exigirAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -101,7 +102,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Cadastro: item + fotos, tudo ou nada
-router.post('/', receberFotos, async (req, res) => {
+router.post('/', exigirAdmin, receberFotos, async (req, res) => {
   const { nome, descricao } = req.body;
   const preco = Number(req.body.preco);
 
@@ -152,7 +153,7 @@ router.post('/', receberFotos, async (req, res) => {
 });
 
 // Exclusão: apaga o item (as fotos no banco somem pelo ON DELETE CASCADE)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', exigirAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ erro: 'Id inválido.' });
