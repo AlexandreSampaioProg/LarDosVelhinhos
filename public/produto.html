@@ -1,71 +1,91 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<<<<<<< HEAD
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produto - Brechó Lar dos Velhinhos</title>
-    <link rel="stylesheet" href="css/produto.css">
-=======
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Produto - Brechó Lar dos Velhinhos</title>
+  <title>Produto | Bazar do Lar dos Velhinhos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/produto.css">
   <script src="https://accounts.google.com/gsi/client" defer></script>
-  <script src="./js/login.js" defer></script>
-  <!-- TODO (alunos): criar e ligar o CSS desta página, ex.: ./css/produto.css -->
-  <script src="./js/produto.js" defer></script>
->>>>>>> upstream/dev
+  <script src="js/login.js" defer></script>
+  <script src="js/produto.js" defer></script>
 </head>
 <body>
-<<<<<<< HEAD
-=======
-  <header>
-    <a href="index.html">&larr; Voltar para a vitrine</a>
-    <div id="login"></div>
-  </header>
->>>>>>> upstream/dev
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-    <nav class="top-nav">
-        <a href="index.html" class="back-link">&#8592; Voltar para a vitrine</a>
+  <header class="topo">
+    <div class="container topo__linha">
+      <a href="home.html" class="marca" aria-label="Lar dos Velhinhos - início">
+        <div class="foto foto--logo marca__logo"><img src="img/logo.jfif" alt="Logo do Lar dos Velhinhos"></div>
+        <span class="marca__nome"><strong>Lar dos Velhinhos</strong><small>Bazar Solidário</small></span>
+      </a>
+      <nav class="menu" aria-label="Menu principal">
+        <a href="home.html">Início</a>
+        <a href="index.html" aria-current="page">Bazar</a>
+        <a href="home.html#ajudar">Como ajudar</a>
+        <a href="home.html#contato">Contato</a>
+      </nav>
+      <div id="login"></div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container detalhe">
+    <nav class="trilha" aria-label="Você está em">
+      <a href="index.html">Bazar</a><span aria-hidden="true">/</span><span id="trilha-nome" aria-current="page">Produto</span>
     </nav>
 
-    <!-- Mensagem de carregamento ou erro -->
-    <div id="aviso" class="status-message">Carregando informações do produto...</div>
+    <p id="aviso" class="status" role="status">Carregando informações do produto…</p>
 
-    <main id="produto" class="product-card" hidden>
-        
-        <section class="gallery-section">
-            <div class="carousel-container">
-                <img id="foto-principal" src="" alt="Foto do Produto">
-                
-                <button id="btn-prev" class="carousel-btn prev" aria-label="Foto anterior" hidden>&#10094;</button>
-                <button id="btn-next" class="carousel-btn next" aria-label="Próxima foto" hidden>&#10095;</button>
-                
-                <span id="contador-fotos" class="photo-counter" hidden></span>
-            </div>
+    <article id="produto" class="produto" hidden>
+      <section class="galeria" aria-label="Fotos do produto">
+        <div class="galeria__principal">
+          <img id="foto-principal" src="" alt="">
+          <button id="btn-prev" class="galeria__seta galeria__seta--ant" type="button" aria-label="Foto anterior" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="btn-next" class="galeria__seta galeria__seta--prox" type="button" aria-label="Próxima foto" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <span id="contador-fotos" class="galeria__contador" hidden></span>
+        </div>
+        <div id="miniaturas" class="galeria__minis"></div>
+      </section>
 
-            <div class="thumbnails-row" id="miniaturas"></div>
-        </section>
+      <section class="info" aria-label="Informações do produto">
+        <p id="categoria" class="info__cat" hidden></p>
+        <h1 id="nome"></h1>
+        <p id="preco" class="info__preco"></p>
+        <p class="info__nota">Toda a renda do bazar é destinada à manutenção do Lar dos Velhinhos.</p>
+        <h2 class="info__sub">Descrição</h2>
+        <p id="descricao" class="info__desc"></p>
+        <div class="info__acoes">
+          <button id="botao-comprar" class="botao botao--verde" type="button">Quero comprar</button>
+          <a id="link-whats" class="botao botao--contorno" href="https://wa.me/5519994464039" target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
+        </div>
+        <p id="msg-compra" class="info__msg" role="status" hidden></p>
+      </section>
+    </article>
+  </main>
 
-        <section class="product-details">
-            <div>
-                <h1 class="product-title" id="nome"></h1>
-                <div class="product-price" id="preco"></div>
-                
-                <div class="divider"></div>
-                
-                <p class="product-description" id="descricao"></p>
-            </div>
-
-            <div>
-                <button id="botao-comprar" class="buy-btn">
-                    Quero Ajudar / Comprar
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <script src="js/produto.js"></script>
+  <footer class="rodape">
+    <div class="container rodape__grade">
+      <div class="rodape__marca">
+        <p><strong>Lar dos Velhinhos São Vicente de Paulo de Capivari</strong><br>Av. do Carmo, 120 – Vila Cardoso, Capivari/SP</p>
+        <p class="rodape__cnpj">CNPJ 46.368.429/0001-37</p>
+      </div>
+      <div>
+        <h2>Navegue</h2>
+        <ul><li><a href="home.html">Início</a></li><li><a href="index.html">Bazar</a></li><li><a href="home.html#contato">Contato</a></li></ul>
+      </div>
+      <div>
+        <h2>Fale com o bazar</h2>
+        <ul><li><a href="https://wa.me/5519994464039" target="_blank" rel="noopener">WhatsApp (19) 99446-4039</a></li><li><a href="tel:+551934911647">(19) 3491-1647</a></li></ul>
+      </div>
+    </div>
+    <div class="rodape__base"><p>© 2026 Lar dos Velhinhos São Vicente de Paulo de Capivari.</p></div>
+  </footer>
 </body>
 </html>

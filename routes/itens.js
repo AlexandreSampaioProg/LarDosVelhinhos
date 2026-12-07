@@ -104,6 +104,7 @@ router.get('/:id', async (req, res) => {
 // Cadastro: item + fotos, tudo ou nada
 router.post('/', exigirAdmin, receberFotos, async (req, res) => {
   const { nome, descricao } = req.body;
+  const categoria = (req.body.categoria || 'Outros').trim().slice(0, 30) || 'Outros';
   const preco = Number(req.body.preco);
 
   if (!nome || !nome.trim() || nome.length > 30 || !Number.isFinite(preco) || preco < 0) {
@@ -118,8 +119,8 @@ router.post('/', exigirAdmin, receberFotos, async (req, res) => {
     await client.query('BEGIN');
 
     const novoItem = await client.query(
-      'INSERT INTO item (nome, descricao, preco) VALUES ($1, $2, $3) RETURNING *',
-      [nome.trim(), descricao || '', preco]
+      'INSERT INTO item (nome, descricao, preco, categoria) VALUES ($1, $2, $3, $4) RETURNING *',
+      [nome.trim(), descricao || '', preco, categoria]
     );
     const item = novoItem.rows[0];
     itemId = item.id;

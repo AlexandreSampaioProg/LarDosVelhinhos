@@ -1,4 +1,4 @@
-const SERVIDOR = 'http://localhost:3000';
+const SERVIDOR = `http://${window.location.hostname}:3000`;
 
 const id = new URLSearchParams(window.location.search).get('id');
 
@@ -9,6 +9,12 @@ const miniaturas = document.getElementById('miniaturas');
 const btnPrev = document.getElementById('btn-prev');
 const btnNext = document.getElementById('btn-next');
 const contadorFotos = document.getElementById('contador-fotos');
+
+function mostrarMensagem(texto) {
+  const m = document.getElementById('msg-compra');
+  m.textContent = texto;
+  m.hidden = false;
+}
 
 let listaImagens = [];
 let indiceAtual = 0;
@@ -56,7 +62,12 @@ async function carregarProduto() {
     document.title = item.nome + ' - Brechó Lar dos Velhinhos';
     document.getElementById('nome').textContent = item.nome;
     document.getElementById('preco').textContent = formatarPreco(item.preco);
-    document.getElementById('descricao').textContent = item.descricao;
+    document.getElementById('descricao').textContent = item.descricao || 'Sem descrição.';
+    document.getElementById('trilha-nome').textContent = item.nome;
+    const cat = document.getElementById('categoria');
+    cat.textContent = item.categoria || '';
+    cat.hidden = !item.categoria;
+    document.getElementById('link-whats').href = 'https://wa.me/5519994464039?text=' + encodeURIComponent('Olá! Tenho interesse na peça "' + item.nome + '" do bazar.');
 
     if (item.imagens && item.imagens.length > 0) {
       listaImagens = item.imagens;
@@ -80,7 +91,7 @@ async function carregarProduto() {
       atualizarCarrossel(indiceAtual);
     } else {
       fotoPrincipal.remove();
-      miniaturas.textContent = 'Este produto ainda não possui fotos cadastradas.';
+      miniaturas.textContent = 'Este produto ainda não possui fotos.';
     }
 
     aviso.hidden = true;
@@ -91,21 +102,18 @@ async function carregarProduto() {
   }
 }
 
-<<<<<<< HEAD
 btnPrev.addEventListener('click', () => atualizarCarrossel(indiceAtual - 1));
 btnNext.addEventListener('click', () => atualizarCarrossel(indiceAtual + 1));
-=======
 
 // Botão Comprar: exige login; a compra em si vem depois
 // TODO: implementar a compra (pedido + pagamento)
 document.getElementById('botao-comprar').addEventListener('click', () => {
   if (!estaLogado()) {
-    alert('Entre com sua conta Google para comprar.');
+    mostrarMensagem('Entre com a sua conta Google, no topo da página, para comprar.');
     return;
   }
-  alert('Em breve: compra ainda não implementada.');
+  mostrarMensagem('A compra online ainda não está disponível. Fale conosco pelo WhatsApp para reservar esta peça.');
 });
->>>>>>> upstream/dev
 
 document.addEventListener('keydown', (e) => {
   if (listaImagens.length <= 1) return;
@@ -113,9 +121,5 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') atualizarCarrossel(indiceAtual + 1);
 });
 
-// Botão Comprar (DESABILITADO POR ENQUANTO)
-document.getElementById('botao-comprar').addEventListener('click', () => {
-  alert('Funcionalidade de compra em breve!');
-});
 
 carregarProduto();

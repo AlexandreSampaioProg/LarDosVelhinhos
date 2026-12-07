@@ -227,6 +227,7 @@ form.addEventListener('submit', async (evento) => {
   const dados = new FormData();
   dados.append('nome', document.getElementById('nome').value);
   dados.append('descricao', document.getElementById('descricao').value);
+  dados.append('categoria', document.getElementById('categoria').value);
   dados.append('preco', document.getElementById('preco').value);
   for (const arquivo of inputFotos.files) {
     dados.append('fotos', arquivo); // mesmo nome do upload.array('fotos', 4)

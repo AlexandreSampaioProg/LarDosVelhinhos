@@ -1,32 +1,93 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Brechó Lar dos Velhinhos</title>
-  <link rel="stylesheet" href="./css/index.css">
+  <title>Bazar do Lar dos Velhinhos | Capivari - SP</title>
+  <meta name="description" content="Roupas, móveis e utilidades em bom estado. Toda a renda do bazar ajuda a manter o Lar dos Velhinhos de Capivari.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/index.css">
   <script src="https://accounts.google.com/gsi/client" defer></script>
-  <script src="./js/login.js" defer></script>
-  <script src="./js/index.js" defer></script>
+  <script src="js/login.js" defer></script>
+  <script src="js/index.js" defer></script>
 </head>
-
 <body>
-  <header class="topo">
-    <h1>Brechó Lar dos Velhinhos</h1>
-    <p>Cada compra ajuda o Lar dos Velhinhos.</p>
-    <div id="login"></div>
+  <a class="pular" href="#vitrine">Pular para os produtos</a>
+
+  <header class="capa">
+    <div class="capa__fundo" aria-hidden="true">
+      <img src="img/encontro.jfif" alt=""><img src="img/passeio.jpg" alt=""><img src="img/aniversario.jfif" alt="">
+      <img src="img/missa.jpeg" alt=""><img src="img/arte.jfif" alt=""><img src="img/fachada.jpg" alt="">
+    </div>
+    <nav class="container capa__nav" aria-label="Navegação principal">
+      <a href="home.html">Voltar ao site do Lar</a>
+      <div id="login"></div>
+    </nav>
+    <div class="container capa__centro">
+      <div class="foto foto--logo capa__logo"><img src="img/logo.jfif" alt="Logo do Lar dos Velhinhos São Vicente de Paulo"></div>
+      <h1>Lar dos Velhinhos</h1>
+      <p class="capa__sub">Bazar Solidário</p>
+      <p class="capa__frase">Roupas, móveis e utilidades em bom estado. Toda a renda do bazar ajuda a manter a casa.</p>
+    </div>
   </header>
 
-  <main>
-    <div class="search-container">
-        <input type="text" id="search-input" placeholder="Pesquisar produto por nome...">
+  <section class="barra" aria-label="Buscar e filtrar produtos">
+    <form id="formBusca" class="container barra__form" role="search">
+      <div class="busca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="busca" placeholder="Buscar por nome ou descrição" aria-label="Buscar produto" autocomplete="off">
+      </div>
+      <div class="filtro">
+        <button type="button" id="btnFiltro" class="botao botao--verde" aria-expanded="false" aria-controls="menuFiltro">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Filtrar
+        </button>
+        <div id="menuFiltro" class="filtro__menu" hidden>
+          <h2 class="filtro__titulo">Categorias</h2>
+          <ul id="listaCategorias"></ul>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <main class="container vitrine" id="vitrine">
+    <div class="resumo">
+      <div class="resumo__info">
+        <p id="resumo" role="status" aria-live="polite">Carregando produtos…</p>
+        <button type="button" id="chipFiltro" class="chip" hidden></button>
+      </div>
+      <div class="ordem">
+        <label for="ordem">Ordenar por</label>
+        <select id="ordem">
+          <option value="recentes">Mais recentes</option>
+          <option value="menor">Menor preço</option>
+          <option value="maior">Maior preço</option>
+        </select>
+      </div>
     </div>
+    <ul class="grade" id="grade" aria-label="Produtos do bazar"></ul>
+    <nav class="paginas" id="paginas" aria-label="Paginação" hidden></nav>
+  </main>
 
-    <section id="vitrine" aria-label="Produtos"></section>
-    <p id="aviso" role="status"></p>
-    <button type="button" id="maisProdutos" hidden>Mais produtos</button>
-</main>
+  <footer class="rodape">
+    <div class="container rodape__grade">
+      <div class="rodape__marca">
+        <p><strong>Lar dos Velhinhos São Vicente de Paulo de Capivari</strong><br>Av. do Carmo, 120 – Vila Cardoso, Capivari/SP</p>
+        <p class="rodape__cnpj">CNPJ 46.368.429/0001-37</p>
+      </div>
+      <div>
+        <h2>Navegue</h2>
+        <ul><li><a href="home.html">Início</a></li><li><a href="home.html#ajudar">Como ajudar</a></li><li><a href="home.html#contato">Contato</a></li></ul>
+      </div>
+      <div>
+        <h2>Fale com o bazar</h2>
+        <ul><li><a href="https://wa.me/5519994464039?text=Ol%C3%A1%21%20Vim%20pelo%20bazar%20do%20Lar%20dos%20Velhinhos." target="_blank" rel="noopener">WhatsApp (19) 99446-4039</a></li><li><a href="tel:+551934911647">(19) 3491-1647</a></li></ul>
+      </div>
+    </div>
+    <div class="rodape__base"><p>© 2026 Lar dos Velhinhos São Vicente de Paulo de Capivari.</p></div>
+  </footer>
 </body>
-
 </html>
