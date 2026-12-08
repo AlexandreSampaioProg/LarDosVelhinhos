@@ -4,13 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Produto | Bazar do Lar dos Velhinhos</title>
+  <meta name="description" content="Peça do Bazar Solidário do Lar dos Velhinhos de Capivari. Toda a renda ajuda a manter o Lar.">
+  <meta name="theme-color" content="#10213F">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/produto.css">
+  <script src="js/consentimento.js" defer></script>
+  <script src="js/site.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" defer></script>
   <script src="js/login.js" defer></script>
+  <script src="js/categorias.js" defer></script>
   <script src="js/produto.js" defer></script>
 </head>
 <body>
@@ -18,38 +26,52 @@
 
   <header class="topo">
     <div class="container topo__linha">
-      <a href="home.html" class="marca" aria-label="Lar dos Velhinhos - início">
-        <div class="foto foto--logo marca__logo"><img src="img/logo.jfif" alt="Logo do Lar dos Velhinhos"></div>
-        <span class="marca__nome"><strong>Lar dos Velhinhos</strong><small>Bazar Solidário</small></span>
+      <a href="home.html" class="marca">
+        <img class="marca__emblema" src="img/site/logo-ssvp.webp" width="58" height="58" alt="">
+        <span class="marca__nome"><strong>Lar dos Velhinhos</strong><small>Bazar Solidário · Capivari</small></span>
       </a>
-      <nav class="menu" aria-label="Menu principal">
-        <a href="home.html">Início</a>
-        <a href="index.html" aria-current="page">Bazar</a>
-        <a href="home.html#ajudar">Como ajudar</a>
-        <a href="home.html#contato">Contato</a>
-      </nav>
-      <div id="login"></div>
+      <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal">
+        <span class="menu-botao__icone" aria-hidden="true"></span>
+        <span class="menu-botao__texto">Menu</span>
+      </button>
+      <div class="menu-painel" id="menu-principal">
+        <nav class="menu" aria-label="Menu principal">
+          <ul>
+            <li><a href="home.html">Início</a></li>
+            <li><a href="home.html#quem-somos">Quem somos</a></li>
+            <li><a href="index.html">Bazar</a></li>
+            <li><a href="home.html#ajudar">Como ajudar</a></li>
+            <li><a href="home.html#contato">Contato</a></li>
+          </ul>
+        </nav>
+        <div id="login" class="login"></div>
+        <a class="botao botao--ouro botao--pequeno" href="home.html#doar" data-evento="doacao_clique" data-local="cabecalho">Doe agora</a>
+      </div>
     </div>
   </header>
 
-  <main id="conteudo" class="container detalhe">
+  <main id="conteudo" class="container detalhe" tabindex="-1">
     <nav class="trilha" aria-label="Você está em">
-      <a href="index.html">Bazar</a><span aria-hidden="true">/</span><span id="trilha-nome" aria-current="page">Produto</span>
+      <ol>
+        <li><a href="home.html">Início</a></li>
+        <li><a href="index.html">Bazar</a></li>
+        <li><span id="trilha-nome" aria-current="page">Produto</span></li>
+      </ol>
     </nav>
 
     <p id="aviso" class="status" role="status">Carregando informações do produto…</p>
 
-    <article id="produto" class="produto" hidden>
+    <article id="produto" class="produto" aria-labelledby="nome" hidden>
       <section class="galeria" aria-label="Fotos do produto">
         <div class="galeria__principal">
-          <img id="foto-principal" src="" alt="">
+          <img id="foto-principal" alt="" hidden>
           <button id="btn-prev" class="galeria__seta galeria__seta--ant" type="button" aria-label="Foto anterior" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <button id="btn-next" class="galeria__seta galeria__seta--prox" type="button" aria-label="Próxima foto" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
-          <span id="contador-fotos" class="galeria__contador" hidden></span>
+          <span id="contador-fotos" class="galeria__contador" aria-hidden="true" hidden></span>
         </div>
         <div id="miniaturas" class="galeria__minis"></div>
       </section>
@@ -62,30 +84,80 @@
         <h2 class="info__sub">Descrição</h2>
         <p id="descricao" class="info__desc"></p>
         <div class="info__acoes">
-          <button id="botao-comprar" class="botao botao--verde" type="button">Quero comprar</button>
-          <a id="link-whats" class="botao botao--contorno" href="https://wa.me/5519994464039" target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
+          <button id="botao-comprar" class="botao botao--azul" type="button">Quero comprar</button>
+          <a id="link-whats" class="botao botao--contorno" href="https://wa.me/5519994464039" target="_blank" rel="noopener">Tirar dúvidas no WhatsApp<span class="sr"> (abre em nova aba)</span></a>
         </div>
         <p id="msg-compra" class="info__msg" role="status" hidden></p>
+
+        <div class="info__saber">
+          <h2 class="info__sub">Bom saber</h2>
+          <ul>
+            <li><strong>Peça usada, vinda de doação.</strong> Se tiver dúvida sobre o estado, pergunte antes de reservar.</li>
+            <li><strong>Peça única.</strong> A reserva é confirmada pela equipe do bazar, pelo WhatsApp.</li>
+            <li><strong>Pagamento e retirada</strong> são combinados direto com o bazar. Seus direitos de consumidor estão nos <a href="termos.html#bazar">Termos de Uso</a>.</li>
+          </ul>
+        </div>
       </section>
     </article>
   </main>
 
-  <footer class="rodape">
-    <div class="container rodape__grade">
-      <div class="rodape__marca">
-        <p><strong>Lar dos Velhinhos São Vicente de Paulo de Capivari</strong><br>Av. do Carmo, 120 – Vila Cardoso, Capivari/SP</p>
-        <p class="rodape__cnpj">CNPJ 46.368.429/0001-37</p>
+  <footer class="rodape fundo-escuro">
+    <div class="container">
+      <div class="rodape__topo">
+        <a class="marca rodape__marca" href="home.html">
+          <img class="marca__emblema" src="img/site/logo-ssvp.webp" width="84" height="84" alt="" loading="lazy" decoding="async">
+          <span class="marca__nome"><strong>Lar dos Velhinhos</strong><small>São Vicente de Paulo · Capivari</small></span>
+        </a>
+        <p class="rodape__lema">Uma obra vicentina acolhendo pessoas idosas desde 1943.</p>
       </div>
-      <div>
-        <h2>Navegue</h2>
-        <ul><li><a href="home.html">Início</a></li><li><a href="index.html">Bazar</a></li><li><a href="home.html#contato">Contato</a></li></ul>
-      </div>
-      <div>
-        <h2>Fale com o bazar</h2>
-        <ul><li><a href="https://wa.me/5519994464039" target="_blank" rel="noopener">WhatsApp (19) 99446-4039</a></li><li><a href="tel:+551934911647">(19) 3491-1647</a></li></ul>
+      <span class="ornamento" aria-hidden="true"></span>
+      <div class="rodape__grade">
+        <div>
+          <h2>Visite</h2>
+          <address>Av. do Carmo, 120 – Vila Cardoso<br>Capivari/SP – CEP 13360-000</address>
+          <div class="rodape__ssvp">
+            <p>Obra vicentina, ligada à Sociedade de São Vicente de Paulo.</p>
+          </div>
+        </div>
+        <nav aria-label="Rodapé">
+          <h2>Navegue</h2>
+          <ul>
+            <li><a href="home.html">Início</a></li>
+            <li><a href="home.html#quem-somos">Quem somos</a></li>
+            <li><a href="index.html">Bazar Solidário</a></li>
+            <li><a href="home.html#ajudar">Como ajudar</a></li>
+            <li><a href="home.html#contato">Contato</a></li>
+            <li><a href="https://www.planalto.gov.br/ccivil_03/leis/2003/l10.741.htm" target="_blank" rel="noopener">Estatuto da Pessoa Idosa<span class="sr"> (abre em nova aba)</span></a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2>Fale com a gente</h2>
+          <ul>
+            <li><a href="tel:+551934911647">(19) 3491-1647</a></li>
+            <li><a href="https://wa.me/5519994464039" target="_blank" rel="noopener">WhatsApp (19) 99446-4039<span class="sr"> (abre em nova aba)</span></a></li>
+            <li><a href="mailto:administracao@larvelhinhoscapivari.org.br">E-mail da administração</a></li>
+            <li><a href="https://www.instagram.com/lardosvelhinhoscapivari" target="_blank" rel="noopener">Instagram<span class="sr"> (abre em nova aba)</span></a></li>
+            <li><a href="https://www.facebook.com/larvelhinhossvp" target="_blank" rel="noopener">Facebook<span class="sr"> (abre em nova aba)</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Privacidade</h2>
+          <ul>
+            <li><a href="privacidade.html">Política de Privacidade</a></li>
+            <li><a href="termos.html">Termos de Uso</a></li>
+            <li><a href="cookies.html">Política de Cookies</a></li>
+            <li><a href="acessibilidade.html">Acessibilidade</a></li>
+            <li><button type="button" class="rodape__botao-link" data-preferencias-cookies>Preferências de cookies</button></li>
+          </ul>
+        </div>
       </div>
     </div>
-    <div class="rodape__base"><p>© 2026 Lar dos Velhinhos São Vicente de Paulo de Capivari.</p></div>
+    <div class="rodape__base">
+      <div class="container">
+        <p>© <span data-ano>2026</span> Lar dos Velhinhos São Vicente de Paulo de Capivari · CNPJ 46.368.429/0001-37</p>
+        <p>Feito com carinho em Capivari.</p>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

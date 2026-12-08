@@ -2,18 +2,7 @@ const params = new URLSearchParams(location.search);
 const SERVIDOR = `http://${location.hostname}:3000`;
 const POR_PAGINA = 20;
 
-// Enquanto o banco não tiver a coluna "categoria" preenchida, deduzimos pelo nome/descrição
-const PALAVRAS = [
-  ['Móveis', /sof[aá]|mesa|cadeira|arm[aá]rio|guarda-?roupa|cama|estante|poltrona|rack|c[oô]moda|colch/],
-  ['Calçados', /t[eê]nis|sapat|sand[aá]lia|bota|chinelo/],
-  ['Roupas', /camis|cal[cç]a|vestido|blusa|casaco|jaqueta|saia|bermuda|roupa|terno|moletom/],
-  ['Livros', /livro|revista|enciclop/],
-  ['Brinquedos', /brinqued|boneca|carrinho|quebra-cabe/],
-  ['Eletro', /geladeira|fog[aã]o|micro-?ondas|liquidific|ventilador|televis|batedeira|r[aá]dio/],
-  ['Casa e cozinha', /panela|prato|copo|x[ií]cara|talher|len[cç]ol|toalha|cobertor|tapete|cortina|jarra|vaso/],
-];
-const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const categoriaDe = (i) => (i.categoria && i.categoria !== 'Outros') ? i.categoria : (PALAVRAS.find(([, r]) => r.test(norm(i.nome + ' ' + i.descricao))) || ['Outros'])[0];
+// PALAVRAS, norm e categoriaDe vêm de js/categorias.js (carregado antes deste arquivo)
 const dinheiro = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -28,25 +17,36 @@ function filtrados() {
   return l;
 }
 
+// Logo da SSVP para peças ainda sem foto
+const SEM_FOTO = '<img src="img/site/logo-ssvp.webp" width="56" height="56" alt="" loading="lazy" decoding="async">';
+
 function criarCard(i) {
   const li = el('li', 'pc');
-  const link = el('a', 'pc__link');
-  link.href = i.demo ? '#' : 'produto.html?id=' + i.id;
+  // Na demonstração não existe página de produto: o cartão não é link
+  const link = el(i.demo ? 'div' : 'a', 'pc__link');
+  if (!i.demo) {
+    link.href = 'produto.html?id=' + i.id;
+    link.addEventListener('click', () => window.registrarEvento && window.registrarEvento('bazar_ver_produto', { categoria: i.cat }));
+  }
 
   const foto = el('div', 'pc__foto');
   if (i.capa) {
     const img = el('img');
     img.src = SERVIDOR + i.capa.thumb;
-    img.alt = 'Foto de ' + i.nome;
+    img.alt = ''; // o nome da peça já aparece logo abaixo; a foto completa e descrita está na página do produto
     img.width = 400; img.height = 400; img.loading = 'lazy'; img.decoding = 'async';
     foto.append(img);
   } else {
-    foto.append(el('span', '', 'Sem foto'));
+    const vazio = el('span', 'pc__sem-foto');
+    vazio.innerHTML = SEM_FOTO;
+    vazio.append(el('span', '', 'Foto em breve'));
+    foto.append(vazio);
   }
   if (Date.now() - new Date(i.data_criacao) < 7 * 864e5) foto.append(el('span', 'pc__novo', 'Novo'));
 
+  // Ordem de leitura: nome, categoria e preço (a categoria aparece em cima só no visual)
   const corpo = el('div', 'pc__corpo');
-  corpo.append(el('p', 'pc__preco', dinheiro(i.preco)), el('h3', 'pc__nome', i.nome), el('p', 'pc__cat', i.cat));
+  corpo.append(el('h3', 'pc__nome', i.nome), el('p', 'pc__cat', i.cat), el('p', 'pc__preco', dinheiro(i.preco)));
   link.append(foto, corpo);
   li.append(link);
   return li;
@@ -78,7 +78,7 @@ function desenharPaginas(total) {
   const nav = $('paginas');
   nav.hidden = total <= 1;
   if (total <= 1) return;
-  const ir = (p) => { pagina = p; desenhar(true); };
+  const ir = (p) => { pagina = p; desenhar(true); focarResultados(); };
   const botao = (html, rotulo, alvo, off, cls) => {
     const b = el('button', cls || '');
     b.type = 'button'; b.innerHTML = html; b.disabled = off; b.setAttribute('aria-label', rotulo);
@@ -100,9 +100,14 @@ function desenharPaginas(total) {
   nav.replaceChildren(...partes);
 }
 
+// O botão clicado some (menu fechado, chip escondido, paginação redesenhada):
+// leva o foco para o título da lista, senão ele "cai" no começo da página
+function focarResultados() { $('vitrine-titulo').focus({ preventScroll: true }); }
+
 function escolherCategoria(valor) {
   cat = valor; pagina = 1;
-  fecharMenu(); montarMenu(); desenhar(true);
+  fecharMenu(); montarMenu(); desenhar(true); focarResultados();
+  if (valor && window.registrarEvento) window.registrarEvento('bazar_filtro_categoria', { categoria: valor });
 }
 
 function montarMenu() {
@@ -114,6 +119,8 @@ function montarMenu() {
     const b = el('button', '', rotulo);
     b.type = 'button';
     b.append(el('span', '', n));
+    // Sem isto o leitor de tela lê "Calçados8"
+    b.setAttribute('aria-label', `${rotulo}, ${n} ${n === 1 ? 'peça' : 'peças'}`);
     b.setAttribute('aria-pressed', cat === valor);
     b.addEventListener('click', () => escolherCategoria(valor));
     li.append(b);
@@ -128,10 +135,23 @@ $('btnFiltro').addEventListener('click', () => {
   $('btnFiltro').setAttribute('aria-expanded', abrir);
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.filtro')) fecharMenu(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenu(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('menuFiltro').hidden) return;
+  const focoDentro = $('menuFiltro').contains(document.activeElement);
+  fecharMenu();
+  if (focoDentro) $('btnFiltro').focus(); // não deixa o foco "sumir" com o menu
+});
+// Saiu do menu com Tab: fecha
+$('menuFiltro').addEventListener('focusout', (e) => { if (!e.relatedTarget || !e.target.closest('.filtro').contains(e.relatedTarget)) fecharMenu(); });
 $('chipFiltro').addEventListener('click', () => escolherCategoria(''));
 $('formBusca').addEventListener('submit', (e) => e.preventDefault());
-$('busca').addEventListener('input', (e) => { termo = norm(e.target.value.trim()); pagina = 1; desenhar(); });
+let esperaBusca = 0;
+$('busca').addEventListener('input', (e) => {
+  termo = norm(e.target.value.trim()); pagina = 1; desenhar();
+  // Conta que houve uma busca, sem enviar o que foi digitado
+  clearTimeout(esperaBusca);
+  if (termo) esperaBusca = setTimeout(() => window.registrarEvento && window.registrarEvento('bazar_busca'), 1500);
+});
 $('ordem').addEventListener('change', (e) => { ordem = e.target.value; pagina = 1; desenhar(); });
 
 // index.html?demo mostra 56 itens de exemplo (apresentação sem o servidor)
@@ -179,7 +199,8 @@ async function iniciar() {
     desenhar();
   } catch (erro) {
     console.error(erro);
-    mensagem('Não foi possível carregar os produtos', 'Tente novamente em instantes. Se você é da equipe, confira se o servidor está rodando (node server.js) ou use ?demo no endereço.');
+    console.info('Equipe: confira se o servidor está rodando (node server.js) ou abra index.html?demo para ver o bazar com peças de exemplo.');
+    mensagem('Não foi possível carregar os produtos', 'Tente novamente em instantes. Se preferir, fale com o bazar pelo WhatsApp (19) 99446-4039.');
   }
 }
 iniciar();
