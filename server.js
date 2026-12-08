@@ -1,7 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const path = require('path');
-const { corsConfigurado, cabecalhosSeguros, limiteGeral } = require('./middleware/seguranca');
+const { corsConfigurado, cabecalhosSeguros, limiteGeral, limiteImagens } = require('./middleware/seguranca');
 
 const app = express();
 
@@ -16,8 +15,11 @@ app.use(corsConfigurado);
 app.use(express.json());
 
 const itensRoutes = require('./routes/itens');
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/itens', limiteGeral, itensRoutes);
+
+// Fotos dos produtos (guardadas no banco)
+const { imagensRoutes } = require('./routes/imagens');
+app.use('/imagens', limiteImagens, imagensRoutes);
 
 const authRoutes = require('./routes/auth');
 app.use('/auth', limiteGeral, authRoutes);

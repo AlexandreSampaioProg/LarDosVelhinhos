@@ -42,4 +42,14 @@ const limiteAdmin = rateLimit({
   message: { erro: 'Muitas alterações seguidas. Espere alguns minutos e tente de novo.' },
 });
 
-module.exports = { corsConfigurado, cabecalhosSeguros, limiteGeral, limiteAdmin };
+// Limite das fotos: mais alto, porque uma vitrine carrega muitas fotos de uma vez,
+// mas barra quem tenta baixar fotos sem parar (e gastar o tráfego do banco)
+const limiteImagens = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 2000,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { erro: 'Muitas requisições. Espere alguns minutos e tente de novo.' },
+});
+
+module.exports = { corsConfigurado, cabecalhosSeguros, limiteGeral, limiteAdmin, limiteImagens };

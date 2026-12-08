@@ -1,9 +1,10 @@
 const express = require('express');
 const multer = require('multer');
 const pool = require('../db');
-const { salvarImagem, removerPastaDoItem } = require('../services/imagens');
+const { processarImagem } = require('../services/imagens');
 const { exigirAdmin } = require('../middleware/auth');
 const { limiteAdmin } = require('../middleware/seguranca');
+const { limparCache } = require('./imagens');
 
 const router = express.Router();
 
@@ -41,10 +42,9 @@ function receberFotos(req, res, next) {
 
 // ---------- Apoio ----------
 
-// Monta os endereços das duas versões de uma foto
-function urlsDaImagem(itemId, arquivo) {
-  const base = `/uploads/itens/${itemId}/${arquivo}`;
-  return { thumb: `${base}-thumb.webp`, medio: `${base}-medio.webp` };
+// Monta os endereços das duas versões de uma foto (entregues pela rota /imagens)
+function urlsDaImagem(imagemId) {
+  return { thumb: `/imagens/${imagemId}/thumb`, medio: `/imagens/${imagemId}/medio` };
 }
 
 // ---------- Rotas ----------
@@ -53,7 +53,7 @@ function urlsDaImagem(itemId, arquivo) {
 router.get('/', async (req, res) => {
   try {
     const resultado = await pool.query(`
-      SELECT i.*, ic.arquivo AS capa
+      SELECT i.*, ic.id AS capa
       FROM item i
       LEFT JOIN item_imagem ic ON ic.item_id = i.id AND ic.principal = true
       ORDER BY i.id DESC
@@ -61,7 +61,7 @@ router.get('/', async (req, res) => {
 
     const itens = resultado.rows.map(({ capa, ...item }) => ({
       ...item,
-      capa: capa ? urlsDaImagem(item.id, capa) : null,
+      capa: capa ? urlsDaImagem(capa) : null,
     }));
 
     res.json(itens);
@@ -84,15 +84,16 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ erro: 'Item não encontrado.' });
     }
 
+    // Só o id de cada foto: os bytes são entregues depois pela rota /imagens
     const imagens = await pool.query(
-      'SELECT arquivo, principal FROM item_imagem WHERE item_id = $1 ORDER BY ordem',
+      'SELECT id, principal FROM item_imagem WHERE item_id = $1 ORDER BY ordem',
       [id]
     );
 
     res.json({
       ...item.rows[0],
       imagens: imagens.rows.map((img) => ({
-        ...urlsDaImagem(id, img.arquivo),
+        ...urlsDaImagem(img.id),
         principal: img.principal,
       })),
     });
@@ -119,9 +120,23 @@ router.post('/', limiteAdmin, exigirAdmin, receberFotos, async (req, res) => {
   }
 
   const fotos = req.files || [];
-  const client = await pool.connect();
-  let itemId = null;
 
+  // Converte as fotos ANTES de abrir a transação, uma por vez (economiza memória).
+  // Se alguma for inválida, nada é gravado.
+  const versoes = [];
+  try {
+    for (const foto of fotos) {
+      versoes.push(await processarImagem(foto.buffer));
+    }
+  } catch (erro) {
+    if (erro.code === 'IMAGEM_INVALIDA') {
+      return res.status(400).json({ erro: erro.message });
+    }
+    console.error(erro);
+    return res.status(500).json({ erro: 'Erro ao processar as fotos.' });
+  }
+
+  const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
@@ -130,29 +145,19 @@ router.post('/', limiteAdmin, exigirAdmin, receberFotos, async (req, res) => {
       [nome.trim(), descricao || '', preco, categoria]
     );
     const item = novoItem.rows[0];
-    itemId = item.id;
 
-    const imagens = [];
-    for (let i = 0; i < fotos.length; i++) {
-      const arquivo = await salvarImagem(fotos[i].buffer, fotos[i].mimetype, itemId);
-      const nova = await client.query(
-        `INSERT INTO item_imagem (item_id, arquivo, ordem, principal)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
-        [itemId, arquivo, i, i === 0] // a primeira foto é a capa
+    for (let i = 0; i < versoes.length; i++) {
+      await client.query(
+        `INSERT INTO item_imagem (item_id, ordem, principal, thumb, medio)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [item.id, i, i === 0, versoes[i].thumb, versoes[i].medio] // a primeira foto é a capa
       );
-      imagens.push(nova.rows[0]);
     }
 
     await client.query('COMMIT');
-    res.status(201).json({ ...item, imagens });
+    res.status(201).json(item);
   } catch (erro) {
     await client.query('ROLLBACK').catch(() => {});
-    if (itemId) await removerPastaDoItem(itemId); // não deixa fotos órfãs no disco
-
-    if (erro.code === 'IMAGEM_INVALIDA') {
-      return res.status(400).json({ erro: erro.message });
-    }
-
     console.error(erro);
     res.status(500).json({ erro: 'Erro ao cadastrar o item.' });
   } finally {
@@ -176,8 +181,8 @@ router.delete('/:id', limiteAdmin, exigirAdmin, async (req, res) => {
       return res.status(404).json({ erro: 'Item não encontrado.' });
     }
 
-    // Banco já limpo; agora apaga os arquivos de foto do disco
-    await removerPastaDoItem(id).catch((erro) => console.error(erro));
+    // As fotos saíram do banco junto (CASCADE); tira também da memória do servidor
+    limparCache();
 
     res.status(204).end(); // 204 = deu certo, sem conteúdo na resposta
   } catch (erro) {
