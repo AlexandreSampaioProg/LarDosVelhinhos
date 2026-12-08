@@ -1,5 +1,5 @@
 const params = new URLSearchParams(location.search);
-const SERVIDOR = `http://${location.hostname}:3000`;
+const SERVIDOR = API_URL;
 const POR_PAGINA = 20;
 
 // Enquanto o banco não tiver a coluna "categoria" preenchida, deduzimos pelo nome/descrição

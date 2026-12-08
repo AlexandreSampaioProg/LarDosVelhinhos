@@ -1,4 +1,4 @@
-const SERVIDOR = `http://${window.location.hostname}:3000`;
+const SERVIDOR = API_URL;
 const API = `${SERVIDOR}/itens`;
 const form = document.getElementById('formItem');
 const inputFotos = document.getElementById('fotos');

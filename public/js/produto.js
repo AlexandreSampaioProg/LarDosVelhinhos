@@ -1,4 +1,4 @@
-const SERVIDOR = `http://${window.location.hostname}:3000`;
+const SERVIDOR = API_URL;
 
 const id = new URLSearchParams(window.location.search).get('id');
 

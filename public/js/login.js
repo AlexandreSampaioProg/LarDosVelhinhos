@@ -1,5 +1,5 @@
 // Login com Google: mostra o botão ou "Olá, Fulano [Sair]" dentro de <div id="login">
-const SERVIDOR_AUTH = `http://${window.location.hostname}:3000`;
+const SERVIDOR_AUTH = API_URL;
 const CHAVE_TOKEN = 'tokenGoogle';
 
 // Outras páginas usam isto para mandar o token: fetch(url, { headers: cabecalhoLogin() })
