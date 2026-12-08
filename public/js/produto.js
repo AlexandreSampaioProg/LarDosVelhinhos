@@ -9,11 +9,27 @@ const miniaturas = document.getElementById('miniaturas');
 const btnPrev = document.getElementById('btn-prev');
 const btnNext = document.getElementById('btn-next');
 const contadorFotos = document.getElementById('contador-fotos');
+const galeria = document.querySelector('.galeria');
+
+// Anuncia a troca de foto para leitores de tela (o contador visual fica escondido deles)
+const anuncio = document.createElement('p');
+anuncio.className = 'sr';
+anuncio.setAttribute('aria-live', 'polite');
+galeria.append(anuncio);
 
 function mostrarMensagem(texto) {
   const m = document.getElementById('msg-compra');
   m.textContent = texto;
   m.hidden = false;
+}
+
+// Mensagem no lugar do produto, com um caminho de volta para o bazar
+function mostrarAviso(texto) {
+  aviso.textContent = texto + ' ';
+  const voltar = document.createElement('a');
+  voltar.href = 'index.html';
+  voltar.textContent = 'Voltar ao bazar';
+  aviso.append(voltar);
 }
 
 let listaImagens = [];
@@ -24,34 +40,36 @@ function formatarPreco(valor) {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-function atualizarCarrossel(novoIndice) {
+function atualizarCarrossel(novoIndice, anunciar) {
   if (listaImagens.length === 0) return;
 
   indiceAtual = (novoIndice + listaImagens.length) % listaImagens.length;
   const imagemAtual = listaImagens[indiceAtual];
+  const total = listaImagens.length;
 
   fotoPrincipal.src = SERVIDOR + imagemAtual.medio;
-  fotoPrincipal.alt = 'Foto de ' + nomeProduto;
+  fotoPrincipal.alt = total > 1 ? `${nomeProduto}, foto ${indiceAtual + 1} de ${total}` : nomeProduto;
+  fotoPrincipal.hidden = false;
 
-  if (listaImagens.length > 1) {
-    contadorFotos.textContent = `${indiceAtual + 1} / ${listaImagens.length}`;
-    const todasMiniaturas = miniaturas.querySelectorAll('img');
-    todasMiniaturas.forEach((thumb, idx) => {
-      thumb.classList.toggle('active', idx === indiceAtual);
+  if (total > 1) {
+    contadorFotos.textContent = `${indiceAtual + 1} / ${total}`;
+    miniaturas.querySelectorAll('.galeria__mini').forEach((botao, idx) => {
+      botao.setAttribute('aria-current', idx === indiceAtual ? 'true' : 'false');
     });
+    if (anunciar) anuncio.textContent = `Foto ${indiceAtual + 1} de ${total}`;
   }
 }
 
 async function carregarProduto() {
   if (!id) {
-    aviso.textContent = 'Produto não informado na URL (ex: produto.html?id=1).';
+    mostrarAviso('Nenhuma peça foi escolhida.');
     return;
   }
 
   try {
-    const resposta = await fetch(`${SERVIDOR}/itens/${id}`);
-    if (resposta.status === 404) {
-      aviso.textContent = 'Produto não encontrado.';
+    const resposta = await fetch(`${SERVIDOR}/itens/${encodeURIComponent(id)}`);
+    if (resposta.status === 404 || resposta.status === 400) {
+      mostrarAviso('Não encontramos esta peça. Ela pode já ter sido vendida.');
       return;
     }
     if (!resposta.ok) throw new Error('Servidor respondeu ' + resposta.status);
@@ -59,14 +77,16 @@ async function carregarProduto() {
     const item = await resposta.json();
     nomeProduto = item.nome;
 
-    document.title = item.nome + ' - Brechó Lar dos Velhinhos';
+    document.title = item.nome + ' | Bazar do Lar dos Velhinhos';
     document.getElementById('nome').textContent = item.nome;
     document.getElementById('preco').textContent = formatarPreco(item.preco);
-    document.getElementById('descricao').textContent = item.descricao || 'Sem descrição.';
+    document.getElementById('descricao').textContent = item.descricao || 'Sem descrição. Pergunte pelo WhatsApp se quiser mais detalhes.';
     document.getElementById('trilha-nome').textContent = item.nome;
     const cat = document.getElementById('categoria');
-    cat.textContent = item.categoria || '';
-    cat.hidden = !item.categoria;
+    // Mesma regra da lista do bazar (js/categorias.js), para a categoria nunca divergir entre as páginas
+    const categoria = typeof categoriaDe === 'function' ? categoriaDe(item) : item.categoria;
+    cat.textContent = categoria || '';
+    cat.hidden = !categoria;
     document.getElementById('link-whats').href = 'https://wa.me/5519994464039?text=' + encodeURIComponent('Olá! Tenho interesse na peça "' + item.nome + '" do bazar.');
 
     if (item.imagens && item.imagens.length > 0) {
@@ -80,46 +100,57 @@ async function carregarProduto() {
         contadorFotos.hidden = false;
 
         listaImagens.forEach((imagem, index) => {
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = 'galeria__mini';
+          botao.setAttribute('aria-label', `Ver foto ${index + 1} de ${listaImagens.length}`);
           const mini = document.createElement('img');
           mini.src = SERVIDOR + imagem.thumb;
-          mini.alt = 'Miniatura de ' + item.nome;
-          mini.addEventListener('click', () => atualizarCarrossel(index));
-          miniaturas.appendChild(mini);
+          mini.alt = '';
+          mini.loading = 'lazy';
+          botao.append(mini);
+          botao.addEventListener('click', () => atualizarCarrossel(index, true));
+          miniaturas.appendChild(botao);
         });
       }
 
-      atualizarCarrossel(indiceAtual);
+      atualizarCarrossel(indiceAtual, false);
     } else {
       fotoPrincipal.remove();
-      miniaturas.textContent = 'Este produto ainda não possui fotos.';
+      const semFoto = document.createElement('p');
+      semFoto.className = 'galeria__sem-foto';
+      semFoto.textContent = 'Esta peça ainda não tem fotos.';
+      document.querySelector('.galeria__principal').append(semFoto);
     }
 
     aviso.hidden = true;
     produto.hidden = false;
   } catch (erro) {
     console.error(erro);
-    aviso.textContent = 'Não foi possível carregar o produto. Verifique se o servidor (node server.js) está rodando.';
+    console.info('Equipe: confira se o servidor está rodando (node server.js).');
+    mostrarAviso('Não foi possível carregar esta peça agora. Tente de novo em instantes.');
   }
 }
 
-btnPrev.addEventListener('click', () => atualizarCarrossel(indiceAtual - 1));
-btnNext.addEventListener('click', () => atualizarCarrossel(indiceAtual + 1));
+btnPrev.addEventListener('click', () => atualizarCarrossel(indiceAtual - 1, true));
+btnNext.addEventListener('click', () => atualizarCarrossel(indiceAtual + 1, true));
 
 // Botão Comprar: exige login; a compra em si vem depois
 // TODO: implementar a compra (pedido + pagamento)
 document.getElementById('botao-comprar').addEventListener('click', () => {
+  if (window.registrarEvento) window.registrarEvento('bazar_quero_comprar');
   if (!estaLogado()) {
-    mostrarMensagem('Entre com a sua conta Google, no topo da página, para comprar.');
+    mostrarMensagem('Para comprar, entre com a sua conta Google pelo botão do Google no topo da página (em telas menores, ele fica dentro do Menu). Se preferir, reserve a peça pelo WhatsApp.');
     return;
   }
   mostrarMensagem('A compra online ainda não está disponível. Fale conosco pelo WhatsApp para reservar esta peça.');
 });
 
-document.addEventListener('keydown', (e) => {
+// Setas do teclado trocam a foto quando o foco está na galeria
+galeria.addEventListener('keydown', (e) => {
   if (listaImagens.length <= 1) return;
-  if (e.key === 'ArrowLeft') atualizarCarrossel(indiceAtual - 1);
-  if (e.key === 'ArrowRight') atualizarCarrossel(indiceAtual + 1);
+  if (e.key === 'ArrowLeft') { e.preventDefault(); atualizarCarrossel(indiceAtual - 1, true); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); atualizarCarrossel(indiceAtual + 1, true); }
 });
-
 
 carregarProduto();
