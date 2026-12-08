@@ -1,6 +1,9 @@
 const { OAuth2Client } = require('google-auth-library');
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+if (!CLIENT_ID) {
+  throw new Error('Defina GOOGLE_CLIENT_ID no .env (ou nas variáveis do Render).');
+}
 const google = new OAuth2Client(CLIENT_ID);
 
 // Lista de e-mails de administradores, vinda do .env (separados por vírgula)
