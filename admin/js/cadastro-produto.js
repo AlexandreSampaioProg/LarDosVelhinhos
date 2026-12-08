@@ -110,7 +110,7 @@ async function excluirItem(item, cartao, botao) {
       method: 'DELETE',
       headers: cabecalhoLogin(),
     });
-    if (resposta.status === 401 || resposta.status === 403) {
+    if (resposta.status === 401 || resposta.status === 403 || resposta.status === 429) {
       const corpo = await resposta.json();
       mensagem.textContent = corpo.erro; // ex.: "Login inválido ou expirado. Entre de novo."
       botao.disabled = false;

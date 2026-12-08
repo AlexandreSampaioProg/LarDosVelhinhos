@@ -3,6 +3,7 @@ const multer = require('multer');
 const pool = require('../db');
 const { salvarImagem, removerPastaDoItem } = require('../services/imagens');
 const { exigirAdmin } = require('../middleware/auth');
+const { limiteAdmin } = require('../middleware/seguranca');
 
 const router = express.Router();
 
@@ -102,13 +103,19 @@ router.get('/:id', async (req, res) => {
 });
 
 // Cadastro: item + fotos, tudo ou nada
-router.post('/', exigirAdmin, receberFotos, async (req, res) => {
+router.post('/', limiteAdmin, exigirAdmin, receberFotos, async (req, res) => {
   const { nome, descricao } = req.body;
   const categoria = (req.body.categoria || 'Outros').trim().slice(0, 30) || 'Outros';
   const preco = Number(req.body.preco);
 
   if (!nome || !nome.trim() || nome.length > 30 || !Number.isFinite(preco) || preco < 0) {
     return res.status(400).json({ erro: 'Nome (até 30 caracteres) e preço são obrigatórios.' });
+  }
+  if (descricao && descricao.length > 1000) {
+    return res.status(400).json({ erro: 'A descrição pode ter no máximo 1000 caracteres.' });
+  }
+  if (preco > 99999) {
+    return res.status(400).json({ erro: 'O preço máximo é R$ 99.999,00.' });
   }
 
   const fotos = req.files || [];
@@ -154,7 +161,7 @@ router.post('/', exigirAdmin, receberFotos, async (req, res) => {
 });
 
 // Exclusão: apaga o item (as fotos no banco somem pelo ON DELETE CASCADE)
-router.delete('/:id', exigirAdmin, async (req, res) => {
+router.delete('/:id', limiteAdmin, exigirAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ erro: 'Id inválido.' });
